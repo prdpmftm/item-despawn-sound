@@ -25,6 +25,11 @@ public final class DespawnSounds {
 		if (!cfg.enabled) {
 			return;
 		}
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || item.level() != minecraft.level) {
+			// 切换维度或退出世界时旧 level 的实体会被批量移除，别触发
+			return;
+		}
 		if (!cfg.lenient && item.tickCount < cfg.minAgeTicks) {
 			return;
 		}
