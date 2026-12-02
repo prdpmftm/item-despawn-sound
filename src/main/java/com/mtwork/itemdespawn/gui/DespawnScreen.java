@@ -25,6 +25,8 @@ public class DespawnScreen extends Screen {
 	private final Screen parent;
 	private String hint = "";
 	private long hintUntil = 0L;
+	private long previewUntil = 0L;
+	private int contentBottom = 0;
 
 	public DespawnScreen(Screen parent) {
 		super(Component.literal("物品消失提示"));
@@ -140,12 +142,12 @@ public class DespawnScreen extends Screen {
 			y += rowH;
 
 			if (sound) {
-				this.addRenderableWidget(Button.builder(Component.literal("预览字幕"), b -> SubtitleOverlay.preview())
+				this.addRenderableWidget(Button.builder(Component.literal("预览字幕"), b -> this.previewUntil = System.currentTimeMillis() + 3000L)
 						.bounds(x, y, W / 2 - 2, 20).build());
 				this.addRenderableWidget(Button.builder(Component.literal("打开文件夹"), b -> this.openFolder())
 						.bounds(x + W / 2 + 2, y, W / 2 - 2, 20).build());
 			} else {
-				this.addRenderableWidget(Button.builder(Component.literal("预览字幕"), b -> SubtitleOverlay.preview())
+				this.addRenderableWidget(Button.builder(Component.literal("预览字幕"), b -> this.previewUntil = System.currentTimeMillis() + 3000L)
 						.bounds(x, y, W, 20).build());
 			}
 			y += rowH;
@@ -165,6 +167,7 @@ public class DespawnScreen extends Screen {
 
 		this.addRenderableWidget(Button.builder(Component.literal("完成"), b -> this.onClose())
 				.bounds(x, y, W, 20).build());
+		this.contentBottom = y + 20;
 	}
 
 	private void openFolder() {
@@ -221,16 +224,29 @@ public class DespawnScreen extends Screen {
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		super.render(graphics, mouseX, mouseY, partialTick);
 		graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
-		DespawnConfig cfg = DespawnConfig.get();
-		String tip;
-		if (cfg.playsSound() && cfg.showsSubtitle()) {
-			tip = "字幕在快捷栏上方 · 音频在 config/itemdespawn/sounds";
-		} else if (cfg.playsSound()) {
-			tip = "音频文件夹：config/itemdespawn/sounds（.ogg / .mp3）";
+		if (System.currentTimeMillis() < this.previewUntil) {
+			// 在界面里预览一条字幕，直接画在 Screen 上才看得见
+			String example = "物品消失：钻石 ×3";
+			int tw = this.font.width(example);
+			int x = (this.width - tw) / 2;
+			int y = this.height - 40;
+			graphics.fill(x - 6, y - 4, x + tw + 6, y + 12, 0x80000000);
+			graphics.drawString(this.font, example, x, y, 0xFFFFFF, true);
 		} else {
-			tip = "物品消失时在快捷栏上方显示文字，不播放声音";
+			DespawnConfig cfg = DespawnConfig.get();
+			String tip;
+			if (cfg.playsSound() && cfg.showsSubtitle()) {
+				tip = "字幕在快捷栏上方 · 音频在 config/itemdespawn/sounds";
+			} else if (cfg.playsSound()) {
+				tip = "音频文件夹：config/itemdespawn/sounds（.ogg / .mp3）";
+			} else {
+				tip = "物品消失时在快捷栏上方显示文字，不播放声音";
+			}
+			// 小屏幕放不下时不要和按钮叠在一起
+			if (this.height - 34 > this.contentBottom + 4) {
+				graphics.drawCenteredString(this.font, Component.literal(tip), this.width / 2, this.height - 34, 0xA0A0A0);
+			}
 		}
-		graphics.drawCenteredString(this.font, Component.literal(tip), this.width / 2, this.height - 34, 0xA0A0A0);
 		if (!this.hint.isEmpty() && System.currentTimeMillis() < this.hintUntil) {
 			graphics.drawCenteredString(this.font, Component.literal(this.hint), this.width / 2, this.height - 20,
 					0x55FF55);
