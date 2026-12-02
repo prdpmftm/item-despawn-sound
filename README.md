@@ -25,6 +25,12 @@ A Fabric client mod that plays a custom sound and/or shows an on-screen subtitle
 | Java | 1.20.1 用 17+；1.21.x 用 21+ |
 | Mod Menu | 可选，版本见上表（1.21.11 还需 Placeholder API） |
 
+## 交流群
+
+QQ 群：**1138590901**
+
+反馈问题、提建议、分享音轨都可以进群聊。
+
 ## 安装
 
 1. 按你的 MC 版本装 Fabric Loader 和对应版本的 Minecraft
